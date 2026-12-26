@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b0620">
+  <meta name="description" content="Low Sun 3.0 — outrun the night across a drowning solar causeway. A pick-up-and-play sunset arcade game for keyboard and touch.">
+  <title>LOW SUN 3.0 — Chase the last light</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe58a'/%3E%3Cstop offset='1' stop-color='%23ff5a5f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230d0726'/%3E%3Ccircle cx='32' cy='27' r='16' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='36' height='3.5' fill='%230d0726'/%3E%3Crect x='18' y='36' width='28' height='4' fill='%230d0726'/%3E%3Crect x='10' y='47' width='44' height='4' rx='2' fill='%23ff5a8f'/%3E%3C/svg%3E">
+  <link rel="preload" href="./assets/fonts/BebasNeue-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/DMSans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-state="menu" data-mode="run">
+  <canvas id="game" aria-label="Low Sun 3.0 playfield: steer a solar skimmer along a neon causeway toward a low sun."></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ============================== IN-GAME HUD ============================== -->
+  <header id="hud" class="hud in-game" aria-label="Run status">
+    <div class="hud-cluster hud-left">
+      <div class="hud-brand">LOW SUN <span>3.0</span></div>
+      <div class="dist-row">
+        <span id="hud-dist" class="dist-main">0</span>
+        <span id="hud-dist-sub" class="dist-sub">/ 3,000 m</span>
+      </div>
+      <div class="meter dist-meter" aria-hidden="true">
+        <i id="hud-dist-fill" class="meter-fill"></i>
+        <b class="meter-tick" style="left:33.333%"></b>
+        <b class="meter-tick" style="left:66.666%"></b>
+      </div>
+    </div>
+
+    <div class="hud-cluster hud-score">
+      <div class="eyebrow">SCORE</div>
+      <div id="hud-score" class="score-digits">0000000</div>
+      <div class="best-row">BEST <span id="hud-best">0</span></div>
+      <div id="combo-chip" class="combo-chip" aria-live="polite">
+        <span id="combo-mult" class="combo-mult">×2</span>
+        <span class="combo-word">COMBO</span>
+        <i class="combo-timer"><b id="combo-fill"></b></i>
+      </div>
+    </div>
+
+    <div class="hud-cluster hud-system">
+      <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound (M)">
+        <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6l4.4 3.6V5.9L7.6 9.5H4Z" fill="currentColor"/><path d="M15.2 8.6a5 5 0 0 1 0 6.8M17.9 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6l4.4 3.6V5.9L7.6 9.5H4Z" fill="currentColor"/><path d="m15.5 9.5 4.5 5m0-5-4.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause run" title="Pause (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================== IN-GAME FOOTER ============================== -->
+  <footer id="play-hud" class="play-hud in-game" aria-label="Controls and meters">
+    <div id="light-card" class="light-card">
+      <div class="light-head">
+        <span class="light-icon" aria-hidden="true"></span>
+        <span class="light-label">SOLAR LIGHT</span>
+        <span id="hud-light" class="light-value">100</span>
+      </div>
+      <div class="meter light-meter" aria-hidden="true">
+        <i id="hud-light-fill" class="meter-fill"></i>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-jump" class="touch-btn jump-btn touch-only" type="button" aria-label="Jump">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 5.5 12h4v7.5h5V12h4L12 4.5Z" fill="currentColor"/></svg>
+        <span>JUMP</span>
+      </button>
+      <button id="btn-surge" class="surge-btn" type="button" aria-label="Activate solar surge">
+        <span class="surge-glow" aria-hidden="true"></span>
+        <span class="surge-icon" aria-hidden="true">✦</span>
+        <span class="surge-copy">
+          <strong id="surge-label">SURGE</strong>
+          <small id="surge-hint">0%</small>
+        </span>
+        <i class="surge-fill" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="key-hint desk-only" aria-hidden="true">
+      <span><kbd>←</kbd><kbd>→</kbd> STEER</span>
+      <span><kbd>SPACE</kbd> JUMP</span>
+      <span><kbd>SHIFT</kbd> SURGE</span>
+    </div>
+  </footer>
+
+  <!-- Big centre announcements -->
+  <div id="announce" class="announce" aria-live="polite">
+    <strong id="announce-title"></strong>
+    <span id="announce-sub"></span>
+  </div>
+
+  <!-- ============================== TITLE / MENU ============================== -->
+  <section id="screen-menu" class="screen menu-screen active" aria-label="Main menu">
+    <div class="menu-scrim" aria-hidden="true"></div>
+    <header class="menu-top">
+      <div class="menu-brand">
+        <span class="brand-sun" aria-hidden="true"></span>
+        <span class="brand-name">LOW SUN <em>3.0</em></span>
+      </div>
+      <span class="menu-top-note">A SOLAR CAUSEWAY ARCADE</span>
+      <button id="btn-sound-menu" class="icon-btn menu-sound" type="button" aria-label="Toggle sound" title="Sound (M)"></button>
+    </header>
+
+    <div class="menu-content">
+      <div class="hero-copy">
+        <p class="kicker"><i></i> SUNSET RUN <span>·</span> CHAPTER 3.0</p>
+        <h1 class="title" aria-label="Low Sun 3.0">
+          <span class="title-line">LOW</span>
+          <span class="title-line">SUN <em>3.0</em></span>
+        </h1>
+        <p class="lede">Outrun the night across a drowning causeway. Skim the last light, dodge the dark, and reach the beacon before the sun slips under.</p>
+      </div>
+
+      <div class="menu-play">
+        <div class="mode-switch" role="group" aria-label="Choose a game mode">
+          <button class="mode-btn is-active" type="button" data-mode="run" aria-pressed="true">
+            <strong>3.0 RUN</strong>
+            <span>3 km · reach the Sun Gate</span>
+          </button>
+          <button class="mode-btn" type="button" data-mode="endless" aria-pressed="false">
+            <strong>ENDLESS</strong>
+            <span>one light · chase the horizon</span>
+          </button>
+        </div>
+
+        <div class="cta-row">
+          <button id="btn-start" class="btn btn-primary" type="button" data-start>
+            <span id="start-label">START RUN</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14m-5.5-5.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="best-card">
+            <span class="best-label">PERSONAL BEST</span>
+            <strong id="menu-best">0</strong>
+            <em id="menu-best-sub">NO RUNS YET</em>
+          </div>
+        </div>
+
+        <ul class="legend" aria-label="How to play">
+          <li><span class="legend-keys"><kbd>←</kbd><kbd>→</kbd></span><span><b>Steer</b> or drag</span></li>
+          <li><span class="legend-keys"><kbd>SPACE</kbd></span><span><b>Jump</b> ember bars</span></li>
+          <li><span class="legend-keys"><kbd>SHIFT</kbd></span><span><b>Surge</b> when charged</span></li>
+          <li class="legend-touch"><span>Drag anywhere to <b>steer</b> · tap <b>JUMP</b> &amp; <b>SURGE</b></span></li>
+          <li class="legend-shard"><span class="shard-mark" aria-hidden="true"></span><span>Gather shards to <b>keep the light alive</b></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <footer class="menu-foot">
+      <span>LOW SUN 3.0</span>
+      <span class="foot-mid">KEYBOARD · TOUCH · ONE MORE RUN</span>
+      <span>v3.0.26</span>
+    </footer>
+  </section>
+
+  <!-- ============================== PAUSE ============================== -->
+  <section id="screen-pause" class="screen modal-screen" aria-label="Paused">
+    <div class="modal-card">
+      <p class="eyebrow">RUN SUSPENDED</p>
+      <h2 class="modal-title">PAUSED</h2>
+      <p class="modal-copy">The sun will wait. Briefly.</p>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn btn-primary" type="button">RESUME RUN</button>
+        <button id="btn-pause-restart" class="btn btn-ghost" type="button">RESTART</button>
+        <button id="btn-pause-quit" class="btn btn-text" type="button">QUIT TO TITLE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== RESULT ============================== -->
+  <section id="screen-result" class="screen modal-screen" aria-label="Run summary">
+    <div class="modal-card result-card">
+      <div class="result-head">
+        <div>
+          <p id="result-kicker" class="eyebrow">RUN COMPLETE</p>
+          <h2 id="result-title" class="modal-title">BEACON REACHED</h2>
+          <p id="result-sub" class="modal-copy">You outran the night.</p>
+        </div>
+        <div class="rank-wrap" aria-label="Performance rank">
+          <span class="rank-label">RANK</span>
+          <strong id="result-rank" class="rank-letter">A</strong>
+        </div>
+      </div>
+      <div id="result-newbest" class="new-best">✦ NEW PERSONAL BEST ✦</div>
+      <dl class="stat-grid">
+        <div><dt>SCORE</dt><dd id="stat-score">0</dd></div>
+        <div><dt>DISTANCE</dt><dd id="stat-dist">0 m</dd></div>
+        <div><dt>SHARDS</dt><dd id="stat-shards">0</dd></div>
+        <div><dt>BEST COMBO</dt><dd id="stat-combo">×1</dd></div>
+        <div><dt>GRAZES</dt><dd id="stat-grazes">0</dd></div>
+        <div><dt>LIGHT LEFT</dt><dd id="stat-light">0%</dd></div>
+      </dl>
+      <div class="modal-actions result-actions">
+        <button id="btn-again" class="btn btn-primary" type="button">RUN IT BACK</button>
+        <button id="btn-other-mode" class="btn btn-ghost" type="button">ENTER ENDLESS</button>
+        <button id="btn-result-title" class="btn btn-text" type="button">TITLE</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="rotate-hint" class="rotate-hint" aria-hidden="true">Rotate upright for the full sunset</div>
+  <noscript><div class="noscript">Low Sun 3.0 needs JavaScript to run. Please enable it and reload.</div></noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
