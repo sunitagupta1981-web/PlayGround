@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#171c25">
+<title>LOW SUN — The Long Shadow</title>
+<style>
+:root{color-scheme:dark;--ink:#f4e7cb;--muted:#a6a49a;--gold:#ffc46c;--cyan:#92d8d4}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171c25;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}body{display:grid;place-items:center}.game-shell{position:relative;width:min(100vw,150vh);height:min(100vh,66.6667vw);max-width:1280px;max-height:853px;aspect-ratio:3/2;overflow:hidden;background:#252a31;box-shadow:0 24px 90px #0008}.game-shell canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.topbar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(14px,2.4vw,28px);pointer-events:none;text-shadow:0 2px 8px #1118}.brand{font-size:clamp(10px,1.05vw,14px);letter-spacing:.27em;font-weight:800;color:#f3dfb6}.brand small{display:block;margin-top:5px;color:#c4b28f;font-size:.75em;letter-spacing:.2em;font-weight:500}.hud-right{display:flex;align-items:center;gap:clamp(10px,2vw,24px);font-size:clamp(10px,1vw,13px);letter-spacing:.12em;color:#eee0c5;text-transform:uppercase}.shards{color:#ffd389;font-weight:750}.heat{display:flex;gap:4px}.heat i{width:clamp(12px,1.3vw,18px);height:5px;border-radius:4px;background:#59483c}.heat i.on{background:#f6a75e;box-shadow:0 0 10px #f6a75e99}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,#171c25c9,#171c2570 60%,#171c2540);transition:opacity .35s;}.overlay.hidden{opacity:0;pointer-events:none}.card{width:min(540px,84%);padding:clamp(22px,4vw,42px);border:1px solid #e8d2a52a;background:#171c25d9;backdrop-filter:blur(12px);box-shadow:0 20px 80px #0005}.eyebrow{color:#f4b963;font-size:11px;font-weight:800;letter-spacing:.28em;text-transform:uppercase}.card h1{font-family:Georgia,serif;font-weight:400;line-height:.92;font-size:clamp(40px,7vw,78px);letter-spacing:-.055em;margin:16px 0 14px}.card h1 em{font-weight:400;color:#f7bd6b}.card p{max-width:420px;color:#d4cebf;line-height:1.6;font-size:clamp(13px,1.25vw,16px);margin:0 0 20px}.keys{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;color:#d4cebf;font-size:11px;letter-spacing:.08em}.keys span{border:1px solid #ffffff26;padding:7px 9px;background:#ffffff08}.btn{appearance:none;border:0;background:#f0b768;color:#22252a;font-weight:850;letter-spacing:.15em;text-transform:uppercase;padding:14px 20px;min-width:178px;cursor:pointer;transition:transform .15s,background .15s}.btn:hover{transform:translateY(-2px);background:#ffd18c}.footnote{font-size:10px;color:#92918b;margin-top:15px;letter-spacing:.1em}.toast{position:absolute;left:50%;top:19%;transform:translate(-50%,-8px);opacity:0;padding:10px 16px;border:1px solid #fff2;background:#192027df;color:#fff1d5;font-size:11px;letter-spacing:.13em;text-transform:uppercase;transition:.25s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}.mobile-controls{display:none;position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;justify-content:space-between;padding:0 18px;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:4px;pointer-events:auto}.touchbtn{border:1px solid #fff3;background:#20252caa;color:#f4e7cb;border-radius:10px;font-size:18px;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.shade-btn{align-self:end;width:90px;height:68px;border-radius:50%;font-size:10px;letter-spacing:.13em;font-weight:800;color:#ffe2b1;border-color:#f9c77888;background:#493e35c9}.shade-btn.active{background:#d58b43;color:#251d16}.mobile-controls.show{display:flex}@media(max-width:700px),(pointer:coarse){.mobile-controls.show{display:flex}.brand small{display:none}.topbar{padding:14px}.hud-right{gap:10px}.card{max-height:92%;overflow:auto}.game-shell{width:100vw;height:100dvh;max-width:none;max-height:none;aspect-ratio:auto}.game-shell canvas{position:absolute;left:50%;top:50%;width:min(100vw,150dvh);height:auto;max-height:100dvh;transform:translate(-50%,-50%)}.toast{top:50%}.overlay{background:linear-gradient(90deg,#171c25db,#171c2570)}}
+</style>
+</head>
+<body>
+<main class="game-shell" aria-label="Low Sun: The Long Shadow game">
+<canvas id="game" width="1000" height="640" aria-label="Game canvas"></canvas>
+<header class="topbar"><div class="brand">LOW SUN<small>FIELD RECORD 07 · SALT COUNTRY</small></div><div class="hud-right"><span class="shards" id="shardText">LENSES 0 / 4</span><span id="timeText">00:00</span><span class="heat" id="heat"><i></i><i></i><i></i></span></div></header>
+<div class="toast" id="toast">Shade holds. Move.</div>
+<div class="overlay" id="overlay"><section class="card"><div class="eyebrow" id="eyebrow">FIELD RECORD 07 · NEW LEVEL</div><h1 id="title">THE LONG<br><em>SHADOW</em></h1><p id="copy">The sun has almost reached the ground. Cross the salt basin, recover four lost lenses, and reach the signal mast before the heat takes you.</p><div class="keys"><span>WASD / ARROWS · MOVE</span><span>HOLD SPACE · SHADE PULSE</span><span>REST IN ROCK SHADOWS · COOL DOWN</span></div><button class="btn" id="startBtn">ENTER THE FLATS</button><div class="footnote" id="footnote">A NEW MECHANIC: YOUR SHADE IS A LIMITED, RECHARGEABLE SHELTER.</div></section></div>
+<div class="mobile-controls" id="mobileControls"><div class="pad"><button class="touchbtn up" data-dir="up">▲</button><button class="touchbtn left" data-dir="left">◀</button><button class="touchbtn down" data-dir="down">▼</button><button class="touchbtn right" data-dir="right">▶</button></div><button class="touchbtn shade-btn" id="shadeTouch">HOLD<br>SHADE</button></div>
+</main>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const W=1000,H=640;
+const overlay=document.getElementById('overlay'),startBtn=document.getElementById('startBtn'),title=document.getElementById('title'),copy=document.getElementById('copy'),eyebrow=document.getElementById('eyebrow'),footnote=document.getElementById('footnote');
+const shardText=document.getElementById('shardText'),timeText=document.getElementById('timeText'),heatUI=[...document.querySelectorAll('#heat i')],toast=document.getElementById('toast'),mobile=document.getElementById('mobileControls'),shadeTouch=document.getElementById('shadeTouch');
+const input={up:false,down:false,left:false,right:false,shade:false};
+let state='intro',last=0,elapsed=0,toastTime=0,screenShake=0;
+const player={x:94,y:324,r:12,heat:0,shade:100,shards:0,invuln:0};
+// Rock stacks are safe shadow pockets; narrow gaps and crossing heat lanes make the route deliberate.
+const rocks=[
+ {x:188,y:178,r:54},{x:302,y:340,r:68},{x:453,y:194,r:62},{x:575,y:402,r:74},{x:720,y:219,r:68},{x:842,y:412,r:53},
+ {x:174,y:486,r:35},{x:389,y:526,r:42},{x:644,y:91,r:34},{x:871,y:119,r:34}
+];
+const lenses=[{x:259,y:145,taken:false},{x:397,y:282,taken:false},{x:635,y:492,taken:false},{x:785,y:160,taken:false}];
+const gate={x:944,y:320};
+const sparks=Array.from({length:90},(_,i)=>({x:(i*137.73)%W,y:(i*251.19)%H,a:.04+((i*17)%10)/100,r:.5+(i%3)*.45}));
+function reset(){player.x=94;player.y=324;player.heat=0;player.shade=100;player.shards=0;player.invuln=0;lenses.forEach(l=>l.taken=false);elapsed=0;screenShake=0;updateHUD()}
+function isTouchLayout(){return matchMedia('(pointer: coarse)').matches||innerWidth<=700}
+function updateHUD(){shardText.textContent=`LENSES ${player.shards} / 4`;const sec=Math.floor(elapsed),mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');timeText.textContent=`${mm}:${ss}`;heatUI.forEach((e,i)=>e.classList.toggle('on',player.heat>=((i+1)/3)))}
+function notify(msg){toast.textContent=msg;toast.classList.add('show');toastTime=1.8}
+function start(){if(state==='intro'||state==='lost'||state==='won'){reset();state='playing';overlay.classList.add('hidden');mobile.classList.toggle('show',isTouchLayout());last=performance.now();requestAnimationFrame(loop)}}
+function end(win){state=win?'won':'lost';mobile.classList.remove('show');overlay.classList.remove('hidden');if(win){eyebrow.textContent='FIELD RECORD COMPLETE';title.innerHTML='THE LIGHT<br><em>RELEASES</em>';copy.textContent=`All four lenses are home. The signal mast is awake. You crossed the flats in ${timeText.textContent} — and left a little shadow for the next traveler.`;startBtn.textContent='WALK THE FLATS AGAIN';footnote.textContent='TIP: HUG THE DARK SIDE OF EACH ROCK TO RECHARGE.'}else{eyebrow.textContent='FIELD RECORD INTERRUPTED';title.innerHTML='THE SUN<br><em>WON</em>';copy.textContent='Heat took the last of your strength. The rocks still cast long shadows. Let your shade pulse recover between bursts and keep to the dark side.';startBtn.textContent='TRY AGAIN';footnote.textContent='TIP: SHADE DOES NOT RECHARGE WHILE ACTIVE.'}}
+function key(e,down){let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' ','w','a','s','d'].includes(k))e.preventDefault();if(k==='arrowup'||k==='w')input.up=down;if(k==='arrowdown'||k==='s')input.down=down;if(k==='arrowleft'||k==='a')input.left=down;if(k==='arrowright'||k==='d')input.right=down;if(k===' ')input.shade=down;if(k==='r'&&down&&state!=='playing'){start()}}
+window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));window.addEventListener('blur',()=>Object.keys(input).forEach(k=>input[k]=false));startBtn.addEventListener('click',start);
+document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const on=e=>{e.preventDefault();input[dir]=true};const off=e=>{e.preventDefault();input[dir]=false};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});shadeTouch.addEventListener('pointerdown',e=>{e.preventDefault();input.shade=true;shadeTouch.classList.add('active')});['pointerup','pointercancel','pointerleave'].forEach(ev=>shadeTouch.addEventListener(ev,e=>{e.preventDefault();input.shade=false;shadeTouch.classList.remove('active')}));
+function inShadow(x,y){return rocks.some(r=>Math.hypot(x-r.x,y-r.y)<r.r+16)}
+function update(dt){if(state!=='playing')return;elapsed+=dt;if(toastTime>0){toastTime-=dt;if(toastTime<=0)toast.classList.remove('show')}
+ let dx=(input.right?1:0)-(input.left?1:0),dy=(input.down?1:0)-(input.up?1:0),len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
+ let active=input.shade&&player.shade>0.5;if(active)player.shade=Math.max(0,player.shade-32*dt);else if(inShadow(player.x,player.y))player.shade=Math.min(100,player.shade+27*dt);
+ let speed=190;let nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;nx=Math.max(21,Math.min(W-22,nx));ny=Math.max(75,Math.min(H-26,ny));
+ // Circular rock collision with a forgiving slide along boulders.
+ for(const r of rocks){let ax=nx-r.x,ay=ny-r.y,d=Math.hypot(ax,ay),min=r.r+player.r*.8;if(d<min){if(d===0)d=.001;nx=r.x+ax/d*min;ny=r.y+ay/d*min}}
+ player.x=nx;player.y=ny;
+ const safe=inShadow(player.x,player.y);if(active){player.heat=Math.max(0,player.heat-0.95*dt)}else if(!safe){player.heat+=0.30*dt}
+ player.heat=Math.max(0,Math.min(1,player.heat));if(player.invuln>0)player.invuln-=dt;
+ // Sun-scar lanes sweep across open salt. A pulse softens their burn, but does not stop their motion.
+ const laneY=316+Math.sin(elapsed*.58)*83;const laneDist=Math.abs(player.y-laneY);if(laneDist<11&&!safe&&!active&&player.invuln<=0){player.heat=Math.min(1,player.heat+.55);player.invuln=.8;screenShake=8;notify('A SUN-SCAR CUTS THE SALT')}
+ if(player.heat>=1){end(false);return}
+ for(const l of lenses){if(!l.taken&&Math.hypot(player.x-l.x,player.y-l.y)<25){l.taken=true;player.shards++;player.shade=Math.min(100,player.shade+22);notify(player.shards===4?'THE MAST IS YOURS':'LENS RECOVERED · SHADE +22');updateHUD()}}
+ if(Math.hypot(player.x-gate.x,player.y-gate.y)<34){if(player.shards===4)end(true);else if(toastTime<.1)notify(`${4-player.shards} LENS${player.shards===3?'':'ES'} STILL OUT THERE`)}
+ updateHUD();screenShake=Math.max(0,screenShake-dt*22)
+}
+function drawBackground(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d29a59');g.addColorStop(.42,'#a9754c');g.addColorStop(1,'#574b48');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // Hazy low sun and layered distant mesas.
+ let sun=ctx.createRadialGradient(781,116,8,781,116,220);sun.addColorStop(0,'#fff1bd99');sun.addColorStop(.22,'#ffdb9c55');sun.addColorStop(1,'#ffdb9c00');ctx.fillStyle=sun;ctx.fillRect(540,0,440,350);ctx.fillStyle='#f8d598';ctx.beginPath();ctx.arc(781,116,43,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#805d4c';ctx.beginPath();ctx.moveTo(0,221);ctx.lineTo(110,157);ctx.lineTo(205,207);ctx.lineTo(317,131);ctx.lineTo(425,215);ctx.lineTo(550,153);ctx.lineTo(659,223);ctx.lineTo(780,149);ctx.lineTo(914,215);ctx.lineTo(1000,174);ctx.lineTo(1000,340);ctx.lineTo(0,340);ctx.fill();ctx.fillStyle='#a16c4d';ctx.beginPath();ctx.moveTo(0,254);ctx.lineTo(160,212);ctx.lineTo(289,251);ctx.lineTo(445,194);ctx.lineTo(598,263);ctx.lineTo(750,208);ctx.lineTo(903,257);ctx.lineTo(1000,221);ctx.lineTo(1000,355);ctx.lineTo(0,355);ctx.fill();
+ ctx.fillStyle='#e9c48b';ctx.fillRect(0,75,W,3);ctx.fillStyle='#f4d9aa';ctx.fillRect(0,77,W,1);
+ for(const s of sparks){ctx.fillStyle=`rgba(255,235,194,${s.a})`;ctx.fillRect(s.x,s.y,s.r,s.r)}
+ // Salt cracks add scale and directionality.
+ ctx.lineWidth=1;for(let i=0;i<38;i++){let x=(i*181+23)%W,y=355+(i*113)%270;ctx.strokeStyle=`rgba(60,49,45,${.10+(i%4)*.025})`;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+11+(i%4)*5,y+2);ctx.lineTo(x+17+(i%5)*6,y+8);ctx.stroke()}
+}
+function drawRock(r){let shadeLen=90+(r.r*.7);ctx.save();ctx.translate(r.x,r.y);ctx.fillStyle='#332f31';ctx.beginPath();ctx.moveTo(-r.r*.6,-r.r*.25);ctx.lineTo(shadeLen,-shadeLen*.22);ctx.lineTo(shadeLen*.9,shadeLen*.12);ctx.lineTo(-r.r*.15,r.r*.22);ctx.fill();ctx.fillStyle='#6f5548';ctx.beginPath();ctx.ellipse(2,9,r.r*1.04,r.r*.72,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#a17a5b';ctx.beginPath();ctx.moveTo(-r.r*.94,7);ctx.lineTo(-r.r*.57,-r.r*.43);ctx.lineTo(-r.r*.08,-r.r*.72);ctx.lineTo(r.r*.52,-r.r*.46);ctx.lineTo(r.r*.97,5);ctx.lineTo(r.r*.58,r.r*.49);ctx.lineTo(-r.r*.48,r.r*.53);ctx.closePath();ctx.fill();ctx.fillStyle='#c69a6a';ctx.beginPath();ctx.moveTo(-r.r*.57,-r.r*.43);ctx.lineTo(-r.r*.08,-r.r*.72);ctx.lineTo(r.r*.52,-r.r*.46);ctx.lineTo(r.r*.2,-r.r*.32);ctx.lineTo(-r.r*.16,-r.r*.3);ctx.closePath();ctx.fill();ctx.strokeStyle='#dfb77f55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r.r*.35,-r.r*.08);ctx.lineTo(-r.r*.1,-r.r*.36);ctx.lineTo(r.r*.02,-r.r*.1);ctx.stroke();ctx.restore()}
+function draw(){ctx.save();if(screenShake>0)ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);drawBackground();
+ // Salt basin edges
+ ctx.fillStyle='#d9bc8b';ctx.fillRect(0,70,W,3);ctx.fillStyle='#443a39';ctx.fillRect(0,H-16,W,16);
+ // Moving lethal sun-scar, rendered as a shimmering band.
+ let laneY=316+Math.sin(elapsed*.58)*83;let lane=ctx.createLinearGradient(0,laneY-14,0,laneY+14);lane.addColorStop(0,'#ffcf7566');lane.addColorStop(.5,'#ffe6aacc');lane.addColorStop(1,'#ef9c5366');ctx.fillStyle=lane;ctx.fillRect(0,laneY-14,W,28);ctx.strokeStyle='#ffe3a6aa';ctx.setLineDash([6,11]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,laneY);ctx.lineTo(W,laneY);ctx.stroke();ctx.setLineDash([]);
+ // Gate beacon
+ ctx.save();ctx.translate(gate.x,gate.y);let open=player.shards===4;ctx.fillStyle=open?'#7be0d0':'#74644e';ctx.shadowColor=open?'#8fffee':'transparent';ctx.shadowBlur=open?24:0;ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=open?'#d2fff1':'#c3a576';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,18,-Math.PI/2,Math.PI*1.5);ctx.stroke();ctx.fillStyle=open?'#dffff5':'#332d29';ctx.fillRect(-4,-18,8,37);ctx.restore();
+ for(const r of rocks)drawRock(r);
+ for(const l of lenses){if(l.taken)continue;let pulse=1+Math.sin(elapsed*4+l.x)*.12;ctx.save();ctx.translate(l.x,l.y);ctx.rotate(elapsed*.8);ctx.shadowColor='#ffdc88';ctx.shadowBlur=17;ctx.fillStyle='#ffe2a1';ctx.beginPath();ctx.moveTo(0,-11*pulse);ctx.lineTo(8,0);ctx.lineTo(0,11*pulse);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff7da';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
+ // Shade dome and player
+ const active=input.shade&&player.shade>0; if(active){let aura=ctx.createRadialGradient(player.x,player.y,4,player.x,player.y,52);aura.addColorStop(0,'#fff2cf66');aura.addColorStop(.65,'#f0c98b35');aura.addColorStop(1,'#f0c98b00');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(player.x,player.y,52,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0c877';ctx.setLineDash([3,6]);ctx.beginPath();ctx.arc(player.x,player.y,34,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
+ ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='#302b2b';ctx.beginPath();ctx.ellipse(0,14,13,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=player.invuln>0&&Math.floor(elapsed*15)%2?'#fff':'#29363a';ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#efc27f';ctx.beginPath();ctx.arc(0,-2,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#523b36';ctx.fillRect(-8,2,16,5);ctx.fillStyle='#f4d69a';ctx.fillRect(3,-4,3,2);ctx.fillStyle='#465e61';ctx.fillRect(-8,9,6,3);ctx.fillRect(2,9,6,3);ctx.restore();
+ // Shade charge mini bar over the traveler, readable while exploring.
+ ctx.fillStyle='#2f2929aa';ctx.fillRect(player.x-17,player.y-24,34,4);ctx.fillStyle=player.shade>28?'#f1d09a':'#ed9361';ctx.fillRect(player.x-16,player.y-23,32*player.shade/100,2);
+ // Lift the lower HUD above touch controls on phones and touch-first devices.
+ const hudY=isTouchLayout()?H-158:H-59;
+ ctx.fillStyle='#211e1b99';ctx.fillRect(22,hudY,255,37);ctx.fillStyle='#f2dfc0';ctx.font='700 10px system-ui';ctx.letterSpacing='1.2px';ctx.fillText(player.shards===4?'SIGNAL MAST ONLINE':'RECOVER THE SCATTERED LENSES',34,hudY+16);ctx.fillStyle='#d3b88e';ctx.font='10px system-ui';ctx.fillText('FOLLOW THE LONG ROCK SHADOWS',34,hudY+30);
+ ctx.fillStyle='#211e1b99';ctx.fillRect(W-198,hudY,176,37);ctx.fillStyle='#f4dfc0';ctx.font='700 9px system-ui';ctx.fillText('SHADE PULSE',W-184,hudY+16);ctx.fillStyle='#584a3d';ctx.fillRect(W-184,hudY+24,146,5);ctx.fillStyle=active?'#fff0bd':'#e8b978';ctx.fillRect(W-184,hudY+24,146*player.shade/100,5);
+ // Heat glaze at screen edges communicates urgency without obscuring the route.
+ if(player.heat>.35){let v=ctx.createRadialGradient(W/2,H/2,220,W/2,H/2,570);v.addColorStop(0,'#ed6e3600');v.addColorStop(1,`rgba(210,70,30,${(player.heat-.35)*.45})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}
+ ctx.restore()}
+function loop(now){if(state!=='playing')return;let dt=Math.min((now-last)/1000,.04);last=now;update(dt);draw();if(state==='playing')requestAnimationFrame(loop)}
+function fitCanvas(){const ratio=window.devicePixelRatio||1;canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0)}window.addEventListener('resize',fitCanvas);fitCanvas();draw();
+})();
+</script>
+</body>
+</html>
