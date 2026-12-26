@@ -1,209 +1,61 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#0b0620">
-  <meta name="description" content="Low Sun 3.0 — outrun the night across a drowning solar causeway. A pick-up-and-play sunset arcade game for keyboard and touch.">
-  <title>LOW SUN 3.0 — Chase the last light</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe58a'/%3E%3Cstop offset='1' stop-color='%23ff5a5f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230d0726'/%3E%3Ccircle cx='32' cy='27' r='16' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='36' height='3.5' fill='%230d0726'/%3E%3Crect x='18' y='36' width='28' height='4' fill='%230d0726'/%3E%3Crect x='10' y='47' width='44' height='4' rx='2' fill='%23ff5a8f'/%3E%3C/svg%3E">
-  <link rel="preload" href="./assets/fonts/BebasNeue-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/fonts/DMSans-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>LOW SON 3.0</title>
+  <style>
+    :html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07130d;color:#ecfff2;font-family:Arial,Helvetica,sans-serif;touch-action:none}
+    *{box-sizing:border-box}.arena{position:relative;width:100vw;height:100vh;overflow:hidden;background:radial-gradient(circle at 50% 45%,#173b27 0,#0b2417 38%,#07130d 100%)}
+    canvas{display:block;width:100%;height:100%}.hud{position:absolute;inset:0;pointer-events:none}.topbar{position:absolute;left:20px;right:20px;top:17px;display:flex;justify-content:space-between;align-items:flex-start}
+    .brand{font-weight:900;letter-spacing:5px;font-size:14px;color:#a7ff8a;text-shadow:0 0 16px #7bea64}.score{text-align:right;font-weight:900}.score small{display:block;color:#9fb3a3;font-size:10px;letter-spacing:3px}.score span{font-size:34px;color:#fff;text-shadow:0 3px 18px #62b87b}
+    .status{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-weight:800;font-size:11px;letter-spacing:2px;color:#b7cabd}.level{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:11px;letter-spacing:3px;color:#91a99a}
+    .panel{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(5,16,10,.45),rgba(5,16,10,.82));backdrop-filter:blur(4px);pointer-events:auto}.hidden{display:none}.card{text-align:center;width:min(520px,calc(100vw - 40px));padding:38px 24px}.kicker{color:#99c89f;font-weight:800;letter-spacing:5px;font-size:11px}.title{margin:8px 0 4px;font-size:clamp(58px,12vw,118px);line-height:.82;font-weight:1000;letter-spacing:-7px;color:#c9ff88;text-shadow:0 10px 38px rgba(121,255,100,.24)}
+    .subtitle{color:#c7d9cb;font-weight:700;letter-spacing:2px;margin:20px 0 28px}.btn{border:1px solid #a4ff76;border-radius:999px;background:#a8f477;color:#102415;padding:15px 34px;font-size:13px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 10px 38px rgba(130,255,103,.22);pointer-events:auto}.btn:active{transform:scale(.96)}
+    .controls{position:absolute;inset:auto 18px 20px 18px;display:flex;justify-content:space-between;pointer-events:none}.stick,.boost{pointer-events:auto;user-select:none}.stick{width:112px;height:112px;border:1px solid rgba(205,255,211,.13);border-radius:50%;position:relative}.stick:after{content:'';position:absolute;width:46px;height:46px;border-radius:50%;left:33px;top:33px;background:rgba(191,255,170,.16);border:1px solid rgba(191,255,170,.22)}.boost{width:82px;height:82px;border-radius:50%;border:1px solid rgba(205,255,211,.14);background:rgba(160,255,125,.08);display:grid;place-items:center;color:#c8ffc1;font-size:10px;font-weight:900;letter-spacing:1px;align-self:flex-end}
+    .boost.active{background:rgba(160,255,125,.28)}@media(pointer:fine){.controls{opacity:.45}.stick{width:82px;height:82px}.stick:after{width:38px;height:38px;left:21px;top:21px}.boost{width:66px;height:66px}}
+  </style>
 </head>
-<body data-state="menu" data-mode="run">
-  <canvas id="game" aria-label="Low Sun 3.0 playfield: steer a solar skimmer along a neon causeway toward a low sun."></canvas>
-  <div class="vignette" aria-hidden="true"></div>
-
-  <!-- ============================== IN-GAME HUD ============================== -->
-  <header id="hud" class="hud in-game" aria-label="Run status">
-    <div class="hud-cluster hud-left">
-      <div class="hud-brand">LOW SUN <span>3.0</span></div>
-      <div class="dist-row">
-        <span id="hud-dist" class="dist-main">0</span>
-        <span id="hud-dist-sub" class="dist-sub">/ 3,000 m</span>
-      </div>
-      <div class="meter dist-meter" aria-hidden="true">
-        <i id="hud-dist-fill" class="meter-fill"></i>
-        <b class="meter-tick" style="left:33.333%"></b>
-        <b class="meter-tick" style="left:66.666%"></b>
-      </div>
-    </div>
-
-    <div class="hud-cluster hud-score">
-      <div class="eyebrow">SCORE</div>
-      <div id="hud-score" class="score-digits">0000000</div>
-      <div class="best-row">BEST <span id="hud-best">0</span></div>
-      <div id="combo-chip" class="combo-chip" aria-live="polite">
-        <span id="combo-mult" class="combo-mult">×2</span>
-        <span class="combo-word">COMBO</span>
-        <i class="combo-timer"><b id="combo-fill"></b></i>
-      </div>
-    </div>
-
-    <div class="hud-cluster hud-system">
-      <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound (M)">
-        <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6l4.4 3.6V5.9L7.6 9.5H4Z" fill="currentColor"/><path d="M15.2 8.6a5 5 0 0 1 0 6.8M17.9 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6l4.4 3.6V5.9L7.6 9.5H4Z" fill="currentColor"/><path d="m15.5 9.5 4.5 5m0-5-4.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </button>
-      <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause run" title="Pause (Esc)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- ============================== IN-GAME FOOTER ============================== -->
-  <footer id="play-hud" class="play-hud in-game" aria-label="Controls and meters">
-    <div id="light-card" class="light-card">
-      <div class="light-head">
-        <span class="light-icon" aria-hidden="true"></span>
-        <span class="light-label">SOLAR LIGHT</span>
-        <span id="hud-light" class="light-value">100</span>
-      </div>
-      <div class="meter light-meter" aria-hidden="true">
-        <i id="hud-light-fill" class="meter-fill"></i>
-      </div>
-    </div>
-
-    <div class="hud-actions">
-      <button id="btn-jump" class="touch-btn jump-btn touch-only" type="button" aria-label="Jump">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 5.5 12h4v7.5h5V12h4L12 4.5Z" fill="currentColor"/></svg>
-        <span>JUMP</span>
-      </button>
-      <button id="btn-surge" class="surge-btn" type="button" aria-label="Activate solar surge">
-        <span class="surge-glow" aria-hidden="true"></span>
-        <span class="surge-icon" aria-hidden="true">✦</span>
-        <span class="surge-copy">
-          <strong id="surge-label">SURGE</strong>
-          <small id="surge-hint">0%</small>
-        </span>
-        <i class="surge-fill" aria-hidden="true"></i>
-      </button>
-    </div>
-
-    <div class="key-hint desk-only" aria-hidden="true">
-      <span><kbd>←</kbd><kbd>→</kbd> STEER</span>
-      <span><kbd>SPACE</kbd> JUMP</span>
-      <span><kbd>SHIFT</kbd> SURGE</span>
-    </div>
-  </footer>
-
-  <!-- Big centre announcements -->
-  <div id="announce" class="announce" aria-live="polite">
-    <strong id="announce-title"></strong>
-    <span id="announce-sub"></span>
+<body>
+<div class="arena">
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="topbar"><div class="brand">LOW SON</div><div class="score"><small>SCORE</small><span id="score">000000</span></div></div>
+    <div class="status" id="status">READY</div><div class="level" id="level">ZONE 01</div>
   </div>
-
-  <!-- ============================== TITLE / MENU ============================== -->
-  <section id="screen-menu" class="screen menu-screen active" aria-label="Main menu">
-    <div class="menu-scrim" aria-hidden="true"></div>
-    <header class="menu-top">
-      <div class="menu-brand">
-        <span class="brand-sun" aria-hidden="true"></span>
-        <span class="brand-name">LOW SUN <em>3.0</em></span>
-      </div>
-      <span class="menu-top-note">A SOLAR CAUSEWAY ARCADE</span>
-      <button id="btn-sound-menu" class="icon-btn menu-sound" type="button" aria-label="Toggle sound" title="Sound (M)"></button>
-    </header>
-
-    <div class="menu-content">
-      <div class="hero-copy">
-        <p class="kicker"><i></i> SUNSET RUN <span>·</span> CHAPTER 3.0</p>
-        <h1 class="title" aria-label="Low Sun 3.0">
-          <span class="title-line">LOW</span>
-          <span class="title-line">SUN <em>3.0</em></span>
-        </h1>
-        <p class="lede">Outrun the night across a drowning causeway. Skim the last light, dodge the dark, and reach the beacon before the sun slips under.</p>
-      </div>
-
-      <div class="menu-play">
-        <div class="mode-switch" role="group" aria-label="Choose a game mode">
-          <button class="mode-btn is-active" type="button" data-mode="run" aria-pressed="true">
-            <strong>3.0 RUN</strong>
-            <span>3 km · reach the Sun Gate</span>
-          </button>
-          <button class="mode-btn" type="button" data-mode="endless" aria-pressed="false">
-            <strong>ENDLESS</strong>
-            <span>one light · chase the horizon</span>
-          </button>
-        </div>
-
-        <div class="cta-row">
-          <button id="btn-start" class="btn btn-primary" type="button" data-start>
-            <span id="start-label">START RUN</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14m-5.5-5.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <div class="best-card">
-            <span class="best-label">PERSONAL BEST</span>
-            <strong id="menu-best">0</strong>
-            <em id="menu-best-sub">NO RUNS YET</em>
-          </div>
-        </div>
-
-        <ul class="legend" aria-label="How to play">
-          <li><span class="legend-keys"><kbd>←</kbd><kbd>→</kbd></span><span><b>Steer</b> or drag</span></li>
-          <li><span class="legend-keys"><kbd>SPACE</kbd></span><span><b>Jump</b> ember bars</span></li>
-          <li><span class="legend-keys"><kbd>SHIFT</kbd></span><span><b>Surge</b> when charged</span></li>
-          <li class="legend-touch"><span>Drag anywhere to <b>steer</b> · tap <b>JUMP</b> &amp; <b>SURGE</b></span></li>
-          <li class="legend-shard"><span class="shard-mark" aria-hidden="true"></span><span>Gather shards to <b>keep the light alive</b></span></li>
-        </ul>
-      </div>
-    </div>
-
-    <footer class="menu-foot">
-      <span>LOW SUN 3.0</span>
-      <span class="foot-mid">KEYBOARD · TOUCH · ONE MORE RUN</span>
-      <span>v3.0.26</span>
-    </footer>
-  </section>
-
-  <!-- ============================== PAUSE ============================== -->
-  <section id="screen-pause" class="screen modal-screen" aria-label="Paused">
-    <div class="modal-card">
-      <p class="eyebrow">RUN SUSPENDED</p>
-      <h2 class="modal-title">PAUSED</h2>
-      <p class="modal-copy">The sun will wait. Briefly.</p>
-      <div class="modal-actions">
-        <button id="btn-resume" class="btn btn-primary" type="button">RESUME RUN</button>
-        <button id="btn-pause-restart" class="btn btn-ghost" type="button">RESTART</button>
-        <button id="btn-pause-quit" class="btn btn-text" type="button">QUIT TO TITLE</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================== RESULT ============================== -->
-  <section id="screen-result" class="screen modal-screen" aria-label="Run summary">
-    <div class="modal-card result-card">
-      <div class="result-head">
-        <div>
-          <p id="result-kicker" class="eyebrow">RUN COMPLETE</p>
-          <h2 id="result-title" class="modal-title">BEACON REACHED</h2>
-          <p id="result-sub" class="modal-copy">You outran the night.</p>
-        </div>
-        <div class="rank-wrap" aria-label="Performance rank">
-          <span class="rank-label">RANK</span>
-          <strong id="result-rank" class="rank-letter">A</strong>
-        </div>
-      </div>
-      <div id="result-newbest" class="new-best">✦ NEW PERSONAL BEST ✦</div>
-      <dl class="stat-grid">
-        <div><dt>SCORE</dt><dd id="stat-score">0</dd></div>
-        <div><dt>DISTANCE</dt><dd id="stat-dist">0 m</dd></div>
-        <div><dt>SHARDS</dt><dd id="stat-shards">0</dd></div>
-        <div><dt>BEST COMBO</dt><dd id="stat-combo">×1</dd></div>
-        <div><dt>GRAZES</dt><dd id="stat-grazes">0</dd></div>
-        <div><dt>LIGHT LEFT</dt><dd id="stat-light">0%</dd></div>
-      </dl>
-      <div class="modal-actions result-actions">
-        <button id="btn-again" class="btn btn-primary" type="button">RUN IT BACK</button>
-        <button id="btn-other-mode" class="btn btn-ghost" type="button">ENTER ENDLESS</button>
-        <button id="btn-result-title" class="btn btn-text" type="button">TITLE</button>
-      </div>
-    </div>
-  </section>
-
-  <div id="rotate-hint" class="rotate-hint" aria-hidden="true">Rotate upright for the full sunset</div>
-  <noscript><div class="noscript">Low Sun 3.0 needs JavaScript to run. Please enable it and reload.</div></noscript>
-  <script type="module" src="./src/main.js"></script>
+  <div class="panel" id="panel"><div class="card"><div class="kicker">ARCADE SURVIVAL</div><div class="title">LOW SON</div><div class="subtitle">3.0 // OUTLAST THE NIGHT</div><button class="btn" id="start">ENTER THE FIELD</button></div></div>
+  <div class="controls" id="controls"><div class="stick" id="stick"></div><div class="boost" id="boost">BOOST</div></div>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,dpr,playing=false,paused=false,last=0,t=0,score=0,zone=1,shake=0;
+const panel=document.getElementById('panel'),statusEl=document.getElementById('status'),scoreEl=document.getElementById('score'),levelEl=document.getElementById('level');
+const keys={},stick={x:0,y:0,active:false,id:null},boost={active:false};
+let player,enemies=[],particles=[],orbs=[],lasers=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function reset(){player={x:W/2,y:H/2,r:12,vx:0,vy:0,hp:100,inv:0,fire:0,boost:100};enemies=[];particles=[];orbs=[];lasers=[];score=0;zone=1;t=0;playing=true;panel.classList.add('hidden');statusEl.textContent='SECTOR CLEAR'}
+function rnd(a,b){return a+Math.random*(b-a)}
+function spawnEnemy(){const e=randEdge();const type=Math.random()<.18?'brute':Math.random()<.32?'runner':'drone';enemies.push({x:e.x,y:e.y,r:type==='brute'?22:type==='runner'?8:12,hp:type==='brute'?5:type==='runner'?1:2,max:type==='brute'?5:2,spd:type==='runner'?95:type==='brute'?28:50,type,rot:Math.random()*6.28,hit:0})}
+function randEdge(){const s=Math.random()*4;if(s<1)return{x:-30,y:Math.random()*H};if(s<2)return{x:W+30,y:Math.random()*H};if(s<3)return{x:Math.random()*W,y:-30};return{x:Math.random()*W,y:H+30}}
+function burst(x,y,c,n=12){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=rnd(30,180);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.25,.7),max:.7,c})}}
+function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000||0,.033);last=now;if(!playing)return;update(dt);draw()}
+function update(dt){t+=dt;zone=1+Math.floor(score/1800);levelEl.textContent='ZONE '+String(zone).padStart(2,'0');if(t>0.7&&enemies.length<5+zone*2){spawnEnemy();t-=.7}let mx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0)+stick.x;let my=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0)+stick.y;let m=Math.hypot(mx,my)||1;mx/=m;my/=m;const boosting=boost.active&&player.boost>0;const speed=boosting?270:155;if(boosting){player.boost-=28*dt}else player.boost=Math.min(100,player.boost+12*dt);player.vx+=(mx*speed-player.vx)*Math.min(1,dt*9);player.vy+=(my*speed-player.vy)*Math.min(1,dt*9);player.x=Math.max(18,Math.min(W-18,player.x+player.vx*dt));player.y=Math.max(18,Math.min(H-18,player.y+player.vy*dt));player.inv=Math.max(0,player.inv-dt);player.fire-=dt;
+ let target=null,best=9999;for(const e of enemies){let d=Math.hypot(e.x-player.x,e.y-player.y);if(d<best){best=d;target=e}}if(target&&player.fire<=0){const a=Math.atan2(target.y-player.y,target.x-player.x);lasers.push({x:player.x+Math.cos(a)*15,y:player.y+Math.sin(a)*15,vx:Math.cos(a)*520,vy:Math.sin(a)*520,life:1.1,rot:a});player.fire=.19}
+ for(const l of lasers){l.x+=l.vx*dt;l.y+=l.vy*dt;l.life-=dt}lasers=lasers.filter(l=>l.life>0&&l.x>-30&&l.x<W+30&&l.y>-30&&l.y<H+30);
+ for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];e.rot+=dt*(e.type==='runner'?5:1);e.hit=Math.max(0,e.hit-dt);let a=Math.atan2(player.y-e.y,player.x-e.x);e.x+=Math.cos(a)*e.spd*dt*(1+zone*.025);e.y+=Math.sin(a)*e.spd*dt*(1+zone*.025);if(Math.hypot(e.x-player.x,e.y-player.y)<e.r+player.r){if(player.inv<=0){player.hp-=e.type==='brute'?24:12;player.inv=.8;shake=12;burst(player.x,player.y,'#ff9b74',18);if(player.hp<=0)endGame()}e.x-=Math.cos(a)*18;e.y-=Math.sin(a)*18}for(let j=lasers.length-1;j>=0;j--){const l=lasers[j];if(Math.hypot(l.x-e.x,l.y-e.y)<e.r+3){lasers.splice(j,1);e.hp--;e.hit=.08;burst(l.x,l.y,'#aaff82',5);if(e.hp<=0){burst(e.x,e.y,e.type==='brute'?'#ff826f':'#9cff74',e.type==='brute'?24:12);score+=(e.type==='brute'?300:e.type==='runner'?150:200);if(Math.random()<.28)orbs.push({x:e.x,y:e.y,r:7,life:9});enemies.splice(i,1);break}}}}
+ for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;if(Math.hypot(o.x-player.x,o.y-player.y)<24){player.boost=Math.min(100,player.boost+38);player.hp=Math.min(100,player.hp+8);score+=50;burst(o.x,o.y,'#d8ff82',10);orbs.splice(i,1)}else if(o.life<=0)orbs.splice(i,1)}
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;if(p.life<=0)particles.splice(i,1)}scoreEl.textContent=String(Math.floor(score)).padStart(6,'0');statusEl.textContent=boost.active?'PHASE DRIVE':player.hp<35?'CRITICAL':'SECTOR '+String(zone).padStart(2,'0');shake*=.88}
+function draw(){ctx.save();ctx.clearRect(0,0,W,H);if(shake>.5)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
+ ctx.fillStyle='#09180f';ctx.fillRect(-20,-20,W+40,H+40);ctx.strokeStyle='rgba(132,220,146,.055)';ctx.lineWidth=1;const g=48;let ox=(t*5)%g,oy=(t*2)%g;for(let x=-g+ox;x<W+g;x+=g){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=-g+oy;y<H+g;y+=g){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ ctx.globalCompositeOperation='lighter';for(const o of orbs){ctx.beginPath();ctx.arc(o.x,o.y,o.r+Math.sin(t*8)*2,0,6.28);ctx.fillStyle='rgba(220,255,126,.2)';ctx.fill();ctx.beginPath();ctx.arc(o.x,o.y,3,0,6.28);ctx.fillStyle='#eaff93';ctx.fill()}for(const l of lasers){ctx.beginPath();ctx.moveTo(l.x-l.vx*.018,l.y-l.vy*.018);ctx.lineTo(l.x,l.y);ctx.strokeStyle='#caff91';ctx.lineWidth=3;ctx.stroke()}for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
+ for(const e of enemies){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.rot);ctx.fillStyle=e.hit?'#fff':'#8fbf82';ctx.strokeStyle=e.hit?'#fff':'#31543b';ctx.lineWidth=2;if(e.type==='brute'){ctx.beginPath();ctx.rect(-e.r,-e.r,e.r*2,e.r*2);ctx.fill();ctx.stroke();ctx.fillStyle='#ff806d';ctx.fillRect(-6,-6,12,12)}else if(e.type==='runner'){ctx.beginPath();ctx.moveTo(0,-e.r*1.5);ctx.lineTo(e.r*1.25,e.r);ctx.lineTo(-e.r*1.25,e.r);ctx.closePath();ctx.fill();ctx.stroke()}else{ctx.beginPath();ctx.arc(0,0,e.r,0,6.28);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0,0,4,0,6.28);ctx.fillStyle='#f1ffb2';ctx.fill()}ctx.restore()}
+ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(Math.atan2(player.vy,player.vx));ctx.shadowBlur=20;ctx.shadowColor='#aaff7a';ctx.fillStyle=player.inv>0&&Math.floor(t*15)%2?'#fff':'#caff91';ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-10);ctx.lineTo(-6,0);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();ctx.restore();ctx.restore();drawUI()}
+function drawUI(){ctx.save();const w=160,h=5,x=20,y=H-28;ctx.fillStyle='rgba(255,255,255,.09)';ctx.fillRect(x,y,w,h);ctx.fillStyle='#baf58c';ctx.fillRect(x,y,w*(player.hp/100),h);ctx.fillStyle='rgba(255,255,255,.09)';ctx.fillRect(x,y+9,w,h);ctx.fillStyle='#84cfbd';ctx.fillRect(x,y+9,w*(player.boost/100),h);ctx.restore()}
+function endGame(){playing=false;burst(player.x,player.y,'#ff9b74',30);panel.innerHTML='<div class="card"><div class="kicker">SIGNAL LOST</div><div class="title" style="font-size:72px">'+String(Math.floor(score)).padStart(6,'0')+'</div><div class="subtitle">ZONE '+String(zone).padStart(2,'0')+' // TRY AGAIN</div><button class="btn" id="start">RECONNECT</button></div>';panel.classList.remove('hidden');document.getElementById('start').addEventListener('click',reset)}
+document.getElementById('start').addEventListener('click',reset);addEventListener('keydown',e=>keys[e.key.toLower]=true);addEventListener('keyup',e=>keys[e.key.toLower]=false);
+const stickEl=document.getElementById('stick'),boostEl=document.getElementById('boost');function stickMove(e){const r=stickEl.getBoundingClientRect();const p=e.touches?e.touches[0]:e;const cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=p.clientX-cx,dy=p.clientY-cy;const m=Math.hypot(dx,dy),lim=r.width*.32;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}stick.x=dx/lim;stick.y=dy/lim;stickEl.style.setProperty('--dx',dx+'px');stickEl.style.setProperty('--dy',dy+'px');stickEl.style.transform='translate('+dx*.35+'px,'+dy*.35+'px)'}
+stickEl.addEventListener('pointerdown',e=>{stick.active=true;stick.id=e.pointerId;stickEl.setPointerCapture(e.pointerId);stickMove(e)});stickEl.addEventListener('pointermove',e=>{if(stick.active&&e.pointerId===stick.id)stickMove(e)});function releaseStick(){stick.active=false;stick.x=0;stick.y=0;stickEl.style.transform=''}stickEl.addEventListener('pointerup',releaseStick);stickEl.addEventListener('pointercancel',releaseStick);
+boostEl.addEventListener('pointerdown',e=>{boost.active=true;boostEl.classList.add('active');boostEl.setPointerCapture(e.pointerId)});boostEl.addEventListener('pointerup',()=>{boost.active=false;boostEl.classList.remove('active')});boostEl.addEventListener('pointercancel',()=>{boost.active=false;boostEl.classList.remove('active')});addEventListener('blur',()=>{boost.active=false});requestAnimationFrame(loop);
+</script>
 </body>
 </html>
